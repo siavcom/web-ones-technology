@@ -45,7 +45,7 @@ export class GRID extends COMPONENT {
 
     this.prop.autoLoad = false
     this.prop.addRow = false; // Si es verdadero aumenta renglon automaticamente
-    this.prop.autoUpdate = false; // Si es verdadero actualiza automaticamente
+    this.prop.AutoUpdate = false; // Si es verdadero actualiza automaticamente
 
     this.prop.showAddButton = true; // Si es verdadero muestra el boton de agregar
     this.prop.showDeleteButton = true; // Si es verdadero muestra el boton de borrar
@@ -412,7 +412,7 @@ export class GRID extends COMPONENT {
       this.prop.RecordSource
     );
     if (resultado) { //actualizacion con exito
-      if (!this.prop.autoUpdate)
+      if (!this.prop.AutoUpdate)
         MessageBox(this.prop.OkMessage);
 
       return true;

@@ -1,5 +1,5 @@
 /////////////////////////////////////////////
-// Description : Servidor Web sockets para enviar docuemntos por WhatsApp y correo
+// Description : Servidor Web sockets para enviar documentos por WhatsApp y correo
 // Author : El Fer Blocks (Fernando Cuadras)
 // Creation : 2025-02-12
 // Update Date  :  2025-02-12
@@ -374,8 +374,11 @@ async function processMessage(wsPeer_old: {}, JSONmessage: string) {
     if (transport == 'mail') {
         // const data = message.data
         const to = message.to
+        const cc = message.cc
+        const bcc = message.bcc
         const subject = message.subject
         const text = message.text
+        const html = message.html
         const attachments = message.attachments
         console.log('++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++')
 
@@ -497,10 +500,11 @@ async function processMessage(wsPeer_old: {}, JSONmessage: string) {
              })
              */
 
-
             const mailOptions = {
                 from: `${fromMail}`, // sender address
                 to: `${to}`, // list of receivers
+                cc: `${cc}`, // list of receivers
+                bcc: `${bcc}`, // list of receivers
                 subject: `${subject}`, // Subject line
                 text: `${text}`, // plain text body
                 //  html: "<b>Hello world?</b>", // HTML version of the message

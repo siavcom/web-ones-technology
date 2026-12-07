@@ -937,6 +937,8 @@ export const tableUpdate = async (
                     old_dat[campo] = old_dat[campo]   //.trim();
             }
 
+
+
             // Si el campo nuevo o es diferente al viejo, aumentamos en los datos a actualizar
             //    console.log('tab_man', tab_man, 'Campo=', campo, This.value.View[tab_man].est_tabla[campo])
 
@@ -944,6 +946,20 @@ export const tableUpdate = async (
 
             const nom_campo = campo.toLowerCase();
             //console.log('tableUpdate campo=', campo, 'dat_act[row][campo]', dat_act[row][campo], typeof dat_act[row][campo])
+
+            const tipo = This.value.View[tab_man].est_tabla[campo] ? This.value.View[tab_man].est_tabla[campo].tip_cam.toLowerCase() : 'string'
+
+            if (tipo == 'time' && nom_campo != "tie_cre" && nom_campo != "tie_uac") {
+                // console.log('1) tableUpdate campo=', campo, 'tipo=', tipo, ' valor actual=', newField, ' valor viejo=', oldField);
+                if (oldField.length == 10 && newField.length > 10) {
+                    oldField = oldField + 'T00:00:00.000Z'
+                }
+                if (newField.length == 10) {
+                    oldField = oldField.slice(0, 10)
+                }
+
+
+            }
 
             if (This.value.View[tab_man].est_tabla[campo] &&
                 nom_campo != "recno" &&
@@ -958,13 +974,13 @@ export const tableUpdate = async (
                                         (typeof dat_act[row][campo] == "string" && old_dat[campo]?.trim() !== dat_act[row][campo].trim()) ||
                                         ((typeof dat_act[row][campo] != "string" && typeof dat_act[row][campo] != "number") && old_dat[campo] !== dat_act[row][campo])
                     */
-                    oldField !== newField
+                    oldField != newField
                 )
             ) {
 
-                const tipo = This.value.View[tab_man].est_tabla[campo].tip_cam.toLowerCase();
+
                 // console.log("tableUpdate UPDATE campo=", campo, 'tipo=', tipo, ' valor actual=', dat_act[row][campo], ' valor viejo=', old_dat[campo]);
-                console.log("tableUpdate UPDATE campo=", campo, 'tipo=', tipo, ' valor actual=', newField, ' valor viejo=', oldField);
+                console.log("2) tableUpdate UPDATE campo=", campo, 'tipo=', tipo, ' valor actual=', newField, ' valor viejo=', oldField);
                 switch (true) {
                     // switch (typeof dat_act[row][campo]) {
                     case tipo == "number" ||
@@ -3310,8 +3326,13 @@ export const goto = async (despla: string | number, area?: string, lastDatabase?
         // Asigna el Row del grid
 
         This.View[alias].row = -1;
-        row = This.View[alias].recnoVal.find((ele) => ele.recno == recno);
-        This.View[alias].row = row.id; // Renglon posicionado el registro
+        if (This.View[alias].recnoVal) {
+            const rowId = This.View[alias].recnoVal.find((ele) => ele.recno == recno);
+            if (rowId && rowId.id)
+                row = rowId.id
+        }
+
+        This.View[alias].row = row // Renglon posicionado el registro
         This.View[alias].recno = recno; // Registro actual
         This.View[alias].data = { ...data[0] };
         /*
@@ -3335,10 +3356,11 @@ export const goto = async (despla: string | number, area?: string, lastDatabase?
         return data[0]
     }
 
+    // desplazamiento directo
     recno = despla;
-    if (recno == 0)
-        // recno = This.value.View[alias].recno;
+    if (recno == 0)  // recno = This.value.View[alias].recno;
         recno = This.View[alias].recno;
+
     data = await localAlaSql(`SELECT * FROM ${table}  where recno=?`, recno);
     console.log('sql goto alias=', table, ' recno=', recno, 'data=', data)
 
@@ -3354,14 +3376,31 @@ export const goto = async (despla: string | number, area?: string, lastDatabase?
     //    This.value.View[alias].row = -1;
     // Lee datos del alias del registro actual
 
+    This.View[alias].row = -1;
 
-    row = This.View[alias].recnoVal.find((ele) => ele.recno == recno);
+    if (This.View[alias].recnoVal) {
+        const rowId = This.View[alias].recnoVal.find((ele) => ele.recno == recno);
+        console.log('sql goto recno=', recno, alias, 'row=', rowId, 'recnoVal=', This.View[alias].recnoVal)
+        if (rowId && rowId.id)
+            row = rowId.id
+    }
 
-    This.View[alias].recno = recno;
-    This.View[alias].row = row.id;
-    This.View[alias].data = { ...data[0] }
+
+    This.View[alias].row = row; // Renglon posicionado el registro
+    This.View[alias].recno = recno; // Registro actual
+    This.View[alias].data = { ...data[0] };
 
 
+    /*
+        row = This.View[alias].recnoVal.find((ele) => ele.recno == recno);
+        This.View[alias].recno = recno;
+    
+        console.log('goto recno=', recno, alias, 'row=', row, 'recnoVal=', This.View[alias].recnoVal)
+    
+        This.View[alias].row = row.id;
+        This.View[alias].data = { ...data[0] }
+    
+    */
     /*
         row = This.value.View[alias].recnoVal.find((ele) => ele.recno == recno);
     

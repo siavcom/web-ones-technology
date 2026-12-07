@@ -330,7 +330,7 @@ export default defineEventHandler(async (event) => {
           if (empresasJson[empresa] && empresasJson[empresa].logoEmp && empresasJson[empresa].logoEmp.length > 0) {
             const logoEmp = empresasJson[empresa].logoEmp
 
-            // console.log('1) =========================> Comienza leeArchivo logoEmp=', path + logoEmp)
+            //console.log('1) =========================> Comienza leeArchivo logoEmp=', path + logoEmp)
             const tipArchivo = logoEmp.trim().slice(-3)
             try {
               //const contents = await readFile(path + nameFile, { encoding: 'base64' });

@@ -53,7 +53,7 @@
               <td v-if="item" :id="Id + '_grid_td_row' + item.recno" class='renNumber' data-label="#"
                 style="height: auto;"><label>{{
                   item.recno
-                }}</label></td>
+                  }}</label></td>
               <!-------------  Columnas  ------------------------->
               <td v-if="item" :id="Id + '_grid_td_column_' + item.recno + '_' + col.Name" v-for="col in This.elements"
                 v-show="This[col.Name].prop.Visible && !This[col.Name].prop.FieldFilter"
@@ -1210,7 +1210,7 @@ onMounted(async () => {
       //  compStatus[comp] = toRef(This[comp].prop, "Status"); // stack de estatus de componentes
       This[comp].prop.Valid = true
       compStatus.value[comp] = toRef(This[comp].prop, "Status"); // stack de estatus de componentes
-      if (This.prop.autoUpdate) // Solo asighna componentes si es autoUpdate
+      if (This.prop.AutoUpdate) // Solo asighna componentes si es autoUpdate
         compValid[comp] = toRef(This[comp].prop, "Valid"); // stack de validacion de componentes
 
     }

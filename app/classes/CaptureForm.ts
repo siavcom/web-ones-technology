@@ -23,10 +23,8 @@ export class captureForm extends FORM {
     super();
     this.prop.BaseClass = "CaptureForm"
     this.style.width = "-moz-available";
-    this.prop.autoUpdate = false; // Si es verdadero actualiza automaticamente
+    this.prop.AutoUpdate = false; // Si es verdadero actualiza automaticamente
     this.prop.showDelete = true;
-
-
 
     //this.prop.Messages[100] = 'Grabamos datos'
     //this.prop.Messages[101] = 'Borramos los datos'
@@ -140,6 +138,9 @@ export class captureForm extends FORM {
     if (this.Recno != 0)
       this.Recno = 0
 
+    const autoUpdate = this.prop.AutoUpdate
+    this.prop.AutoUpdate = false
+
     for (const comp of this.main) {
 
       const Comp = this[comp]
@@ -147,8 +148,9 @@ export class captureForm extends FORM {
         this.First = Comp
 
       if (Comp.prop.Capture && !Comp.prop.updateKey) {
-        console.log('Componente>>>>>>>>>=', Comp.prop.Name, '=', Comp)
+        //   console.log('Componente>>>>>>>>>=', Comp.prop.Name, '=', Comp, 'Disabled=', Comp.prop.Disabled)
         Comp.prop.ReadOnly = true
+        Comp.prop.Valid = false
 
         if (Comp.prop.ControlSource.search(this.prop.RecordSource))
           if (typeof Comp.prop.Value == 'string')
@@ -175,6 +177,8 @@ export class captureForm extends FORM {
     this.bt_save.prop.Visible = false;
     //  this.bt_save.prop.Visible = false;
 
+    this.prop.AutoUpdate = autoUpdate
+
   }
 
   /**
@@ -198,8 +202,11 @@ export class captureForm extends FORM {
       MessageBox('No hay vista de actualizacion en el Form')
       return false
     }
-    const autoUpdate = this.prop.autoUpdate
-    this.prop.autoUpdate = false
+
+
+    const autoUpdate = this.prop.AutoUpdate
+    this.prop.AutoUpdate = false
+
     this.sw_update = false
     const thisComp = Comp.value
     //console.log('validKeyComponent Este=', thisComp.prop.Name)
@@ -232,7 +239,7 @@ export class captureForm extends FORM {
 
     }
     if (!sw_act) {
-      this.prop.autoUpdate = autoUpdate
+      this.prop.AutoUpdate = autoUpdate
       return true;
     }
 
@@ -269,7 +276,7 @@ export class captureForm extends FORM {
       if (result == false) {
         // hubo error al leer datos
         this.noData = false;
-        this.prop.autoUpdate = autoUpdate
+        this.prop.AutoUpdate = autoUpdate
         return false;
       }
 
@@ -293,7 +300,7 @@ export class captureForm extends FORM {
       
             */
       // console.log('ValidComponent appendBlank Return')
-      this.prop.autoUpdate = autoUpdate
+      this.prop.AutoUpdate = autoUpdate
       return true
 
     }
@@ -316,10 +323,12 @@ export class captureForm extends FORM {
     }
     this.prop.Status = 'A'
 
+    this.prop.AutoUpdate = autoUpdate
+
     await nextTick(() => {
 
       this.bt_modify.prop.Visible = true;
-      this.prop.autoUpdate = autoUpdate
+
       if (this.prop.showDelete)
         this.bt_delete.prop.Visible = true;
       //this.bt_modify.prop.Focus = true;
@@ -469,7 +478,7 @@ export class captureForm extends FORM {
         this.Recno = 0  // Ponemos en 0 el recno para borrar los datos
         //            await this.refreshComponent();
         MessageBox("Datos borrados");
-        this.First.setFocus()  // hacemos focon en el primer elemento
+        this.First.setFocus()  // hacemos foco en el primer elemento
         return true
       }
       const m = await currentValue('*', this.prop.RecordSource)
@@ -598,7 +607,7 @@ export class captureForm extends FORM {
 
     this.bt_delete.prop.Visible = false;
 
-    if (this.prop.autoUpdate || await MessageBox(this.bt_save.prop.ToolTipText, 4, "") == 6) {
+    if (this.prop.AutoUpdate || await MessageBox(this.bt_save.prop.ToolTipText, 4, "") == 6) {
 
       const result = await tableUpdate(
         0,

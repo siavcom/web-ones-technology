@@ -30,7 +30,7 @@ export class CAPTURECOMPONENT extends COMPONENT {
 
   }
 
-  async beforeWhen() {
+  override async beforeWhen() {
     if (!this.prop.updateKey) // || !this.prop.First
       return
     await this.Form.beforeWhenComponent(ref(this))

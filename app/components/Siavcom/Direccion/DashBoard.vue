@@ -125,7 +125,7 @@ import { storeToRefs } from 'pinia'
 //import {monthLastDay} from '@/composables/Functions'
 
 const session = Session()
-const { id_con, url, dialect, nom_emp, user, fpo_pge, pass } = storeToRefs(session)
+const { dialect, nom_emp, user, fpo_pge, shareSession } = storeToRefs(session)
 
 
 const emit = defineEmits(["updateIsOpen"])

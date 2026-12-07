@@ -1,0 +1,51 @@
+export default defineNuxtPlugin({
+    name: 'sync-session',
+    enforce: 'pre', // Se ejecuta antes de que se monten los componentes y otros plugins
+    setup(nuxtApp) {
+        if (!import.meta.client) return
+
+        const channel = new BroadcastChannel('nuxt-pinia-session-sync')
+        const pinia = nuxtApp.$pinia as any
+
+        channel.onmessage = (event) => {
+            // 1. Pestaña origen: envía todo el sessionStorage
+            if (event.data.type === 'REQUEST_STATE') {
+                const storageData: Record<string, string> = {}
+                for (let i = 0; i < window.sessionStorage.length; i++) {
+                    const key = window.sessionStorage.key(i)
+                    if (key) {
+                        storageData[key] = window.sessionStorage.getItem(key) || ''
+                    }
+                }
+                channel.postMessage({ type: 'SYNC_STATE', payload: storageData })
+            }
+
+            // 2. Pestaña nueva: guarda en storage y fuerza el $patch en Pinia
+            if (event.data.type === 'SYNC_STATE') {
+                const incomingData = event.data.payload
+
+                Object.entries(incomingData).forEach(([key, value]) => {
+                    window.sessionStorage.setItem(key, value as string)
+
+                    // Si el store ya está activo en memoria, inyectamos los datos directamente
+                    if (pinia && pinia._s && pinia._s.has(key)) {
+                        try {
+                            const parsedState = JSON.parse(value as string)
+                            const store = pinia._s.get(key)
+
+                            // $patch fuerza la reactividad en refs, objetos y arrays como 'menu'
+                            store.$patch(parsedState)
+                        } catch (e) {
+                            console.error(`Error al sincronizar el store ${key}:`, e)
+                        }
+                    }
+                })
+            }
+        }
+
+        // 3. Solicitar estado al abrir desde otra pestaña
+        if (typeof window !== 'undefined' && window.opener) {
+            channel.postMessage({ type: 'REQUEST_STATE' })
+        }
+    }
+})

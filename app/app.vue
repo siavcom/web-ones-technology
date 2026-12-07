@@ -50,7 +50,7 @@
 
                       <li @click="toggleSubMenu('maintenance')">
                         <span class="links_options">{{ Props.maintenance
-                          }}</span>
+                        }}</span>
                         <nuxt-img class="ico"
                           :src="activeSubMenu === 'maintenance' ? '/Iconos/svg/minus.svg' : '/Iconos/svg/plus.svg'" />
                       </li>
@@ -112,11 +112,14 @@
                   </li>
                 </template>
                 <li>
-                  <button v-if="!shareSession && Props.isExitButton && isLoggedIn" @click.stop="extenderSesion()"
-                    class="logout-btn" title="Extender sesion">
-                    <nuxt-img src="/Iconos/svg/bx-log-out.svg" class="logout-icon" width="20" />
-                    <span class="logout-text">Extender sesion</span>
+                  <button v-if="Props.isExitButton && isLoggedIn && shareSession <= 1"
+                    @click.stop="shareSession == 0 ? shareSession = 1 : shareSession = 0" class="compartir_sesion"
+                    :title="shareSession == 0 ? 'Compartir sesion' : 'Dejar de compartir sesion'">
+                    <nuxt-img src="/Iconos/svg/share.svg" class="logout-icon" width="20" />
+                    <span class="share-session" v-if="shareSession == 0">Compartir sesion</span>
+                    <span class="share-session" v-else>Dejar de compartir sesion</span>
                   </button>
+
                   <button v-if="Props.isExitButton && isLoggedIn" @click.stop="exit()" class="logout-btn"
                     title="Cerrar sesion">
                     <nuxt-img src="/Iconos/svg/bx-log-out.svg" class="logout-icon" width="20" />
@@ -145,7 +148,7 @@
       </div>
 
       <div class="mainForm">
-        <NuxtLayout name='header' :logoEmp="logoEmp" :nomEmp="nom_emp" :titleName="titleName" :fpo_pge="fpo_pge"
+        <NuxtLayout name='header' :logoEmp="logoEmp" :nomEmp="nom_emp" :titleName="titleName" :fpo_pge="fechaActual"
           :user="user" />
         <NuxtLayout name='default'>
 
@@ -161,7 +164,7 @@
 <script lang="ts" setup>
 
 /*
- <NuxtPage @updateStatus="updateStatus @updateIsOpen="updateIsOpen">
+ <NuxtPage @updateStatus="updateStatus @updateIsOpen="updateIsOpen">session
                               <a :href="menuItem.link!='#'  ? menuItem.link : '#'">
 
                                   <!--i class="bx" :class="menuItem.icon || 'bx-square-rounded'" /-->
@@ -326,14 +329,26 @@ Props.menuItems.push(
     system: ''
   }
 )
-
+let routerQuery = {}
 const menuTitle = 'KilloSoft'
 
 const session = Session()
 //const { data } = await useAsyncData('id', () => session.id_con)
 
 const { id_con, user, nom_emp, menu, fpo_pge, logoEmp, shareSession } = storeToRefs(session)  //pasa los elementos por referencia al Global
-console.log('Main app.vue session=', session)
+
+const fecha = new Date(fpo_pge.value);
+
+// Resultado: "2 de diciembre de 2026" o "02/12/2026"
+const fechaActual = fecha.toLocaleDateString('es-MX', {
+  timeZone: 'UTC',
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric'
+});
+
+console.log('Main app.vue logoEmp=', nom_emp.value, user.value, fechaActual)
+//const fechaActual = ref(fechaFormateada)
 const This = ref()
 /* 
 await initSql(ref(This))  // Inicializa la conexion al SQLServer
@@ -415,20 +430,9 @@ const mainFormLeft = computed(() => {
   return isOpen.value ? '250px' : '0px'
 })
 // removeState
-
-const extenderSesion = () => {
-
-  shareSession.value = true
-
-}
-
-
 const exit = () => {
   // app.$sessionStorage.removeItem('id_con')
   id_con.value = ''
-  nom_emp.value = ''
-  logoEmp.value = ''
-  shareSession.value = false
   const tam_act = Items.length
   Items.splice(itemLength, tam_act - itemLength)
   isLoggedIn.value = false
@@ -700,15 +704,72 @@ const navigateToPath = (path: any) => {
   const fullPath = getFullPath(path);
 
   // Si es el mismo path, forzar recarga completa
-  if (route.path === fullPath.path) {
+
+  if (path.path.length == 0) {
+    console.log('navigateToPath path.path.length=0', path)
+    return
+  }
+  console.log('1)navigateToPath fullPath.query=', fullPath.query, 'routerQuery', routerQuery)
+  let sw_query = false
+  for (const key in fullPath.query) {
+    console.log(`navigateToPath fullPath.query[${key}]=`, fullPath.query[key]);
+    if (!routerQuery[key] || routerQuery[key] != fullPath.query[key]) {
+      sw_query = true
+      break;
+    }
+  }
+  console.log('2)navigateToPath ', sw_query, fullPath, routerQuery)
+
+  if (route.path === fullPath.path && !sw_query) {
     /* se quito el 27 Noviembe 2026
     const url = fullPath.path + (Object.keys(fullPath.query || {}).length > 0
       ? '?' + new URLSearchParams(fullPath.query as any).toString()
       : '');
     window.location.href = url;
     */
+
   } else {
-    router.push(fullPath);
+
+    if (fullPath.path == '/Login') {
+      navigateTo(fullPath,);
+      return
+    }
+
+    navigateTo(fullPath,);
+    return
+
+    /*
+        const { href } = router.resolve({
+          path: fullPath.path,
+          query: fullPath.query,
+        })
+        routerQuery = fullPath.query
+    
+        window.open(href, '_blank')
+        */
+
+    //  copia la sessionStorage a un objeto temporal para poder pasarlo a la nueva pestaña
+    const datosSesion = {}
+    /*
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const clave = sessionStorage.key(i)
+        datosSesion[clave] = sessionStorage.getItem(clave)
+      }
+  */
+    for (let i = 0; i < window.sessionStorage.length; i++) {
+      const key = window.sessionStorage.key(i)
+      if (key) {
+        datosSesion[key] = window.sessionStorage.getItem(key) || ''
+      }
+    }
+
+
+
+
+    // 2. Lo pasa temporalmente a localStorage (que sí es visible entre pestañas)
+    localStorage.setItem('__clon_pinia_temp__', JSON.stringify(datosSesion))
+
+    navigateTo(fullPath, { open: { target: '_blank', windowFeatures: { popup: false } } });
   }
 }
 
@@ -755,7 +816,7 @@ watch(
     console.log('watch id', id_new, Items)
     if (Items.length < 3)
       obtMenu()
-
+ 
   },
   { deep: false }
 )

@@ -480,10 +480,8 @@ watch(
 
 watch(Valid, async (new_val) => {
 
-
   if (ThisForm.prop.BaseClass.toLowerCase() !== 'captureform')
     return
-
 
   if (ThisForm.bt_save.prop.Visible)
     ThisForm.bt_save.prop.Visible = false
@@ -551,7 +549,7 @@ watch(Valid, async (new_val) => {
       }
     }
   }
-  console.log('============ Watch Valid=========> ReadOnly=', readOnly)
+
   if (readOnly)
     return
 
@@ -569,10 +567,11 @@ watch(Valid, async (new_val) => {
   */
   // if (ThisForm.prop.Status == 'A')
   //ThisForm.bt_save.prop.Visible = true
-  console.log('============ Watch Valid========= TODO VALIDADO =========> ')
+
 
   nextTick(() => {
-    if (ThisForm.prop.autoUpdate == true)
+    console.log('============ Watch Valid========= TODO VALIDADO =========> ')
+    if (ThisForm.prop.AutoUpdate)
       ThisForm.bt_saveClick()
     else {
       ThisForm.bt_save.prop.Visible = true
