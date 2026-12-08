@@ -88,6 +88,9 @@ export class bt_close extends IMGBUTTON {
     if (this.Form.bt_timbra.prop)
       this.Form.bt_timbra.prop.Visible = false
 
+    if (this.Form.bt_xml.prop)
+      this.Form.bt_xml.prop.Visible = false
+
     if (this.Form.bt_email.prop)
       this.Form.bt_email.prop.Visible = false
 

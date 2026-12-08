@@ -1,4 +1,4 @@
-<template>
+<template vapor>
   <div :id="Id + '_component'" v-show="prop.Visible" class="divi text text_class1" :style="style"
     @click.middle.stop="middleClick()">
 

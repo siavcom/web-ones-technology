@@ -306,7 +306,14 @@ export default defineEventHandler(async (event) => {
 
           //console.log('Test1====', await SqlExec(" select top 10 nom_doi from man_comedoi where cla_isu='LOGO' ", user))
           if (siavcom) {
-            let query = `select arc_doi,nom_doi from man_comedoi where cla_isu='LOGO' and tip_doi='F' and con_doi=1 `
+
+            let query = 'update man_comepge set fpo_pge =CAST(GETDATE() AS DATE) where fpo_pge <> CAST(GETDATE() AS DATE) ; '
+            if (connections[id_con].dialect == 'postgres')
+              query = 'update man_comepge set fpo_pge =CURRENT_DATE  where fpo_pge <>CURRENT_DATE; '
+
+            data = await SqlExec(query, id_con)
+
+            query = `select arc_doi,nom_doi from man_comedoi where cla_isu='LOGO' and tip_doi='F' and con_doi=1 `
             data = await SqlExec(query, id_con)
 
             //console.log('2) >>>>>>>>>>>>>>>>> data=', data[0][0])

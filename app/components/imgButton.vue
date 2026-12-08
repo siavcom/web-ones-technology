@@ -1,6 +1,6 @@
 <template>
-  <div :id="Id + '_component'" class="divi_imgButton imgbutton imgbutton_class1" :title="This.prop.ToolTipText"
-    :style="Styles.style" v-show="This.prop.Visible" @click="click">
+  <div :id="Id + '_component'" class="divi_imgButton button imgbutton_class1" :title="This.prop.ToolTipText"
+    :style="Styles.style" v-show="This.prop.Visible" @click="click()">
     <!-- UButton  
       class="imgbutton imgbutton_class2" @click.stop="click()" :style="{ width: '100%', ...This.buttonFooterStyle }">
      :style="{ display: 'block', width: '100%', ...This.buttonImgFooterStyle 
@@ -8,7 +8,7 @@
     -->
     <button :id="Id" :label="prop.Image.trim() == '' ? prop.Caption : ''" v-show="prop.Visible"
       :disabled="prop.ReadOnly || prop.Disabled" :tabindex="prop.TabIndex" @focus="onFocus" @focusout="focusOut"
-      class="imgbutton imgbutton_class2" @click.stop="click()" :style="buttonStyle">
+      class="imgbutton button_class2" @pointerup="click()" :style="buttonStyle">
       <img :id="Id + '_img_'" v-if="prop.Image.length > 0" :src="prop.Image" :alt="prop.Value"
         class="imgbutton imgbutton_class3" :style="imgButtonStyle" />
       <!--{{ prop.Image.length == 0 ? prop.Caption : '' }}-->
@@ -327,3 +327,13 @@ const handler = (event) => {
 
 */
 </script>
+
+<style scoped>
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  /* Opcional: quita el recuadro azul de Chrome al tocar */
+}
+</style>

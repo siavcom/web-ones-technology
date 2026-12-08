@@ -1,12 +1,12 @@
 <template>
-  <template v-if="cargando">
+  <template v-if="cargando && !sw_dashboard">
     <div style="margin: 100px auto;">
       <img src="/Iconos/svg/Loading.gif" alt="Cargando..." style="display: block; margin: 0 auto;">
       <div class="loading" style="text-align: center;">Cargando...</div>
     </div>
 
   </template>
-  <div v-else class="dashboard" :id="Id">
+  <div v-else-if="sw_dashboard" class="dashboard" :id="Id">
     <div class="welcome">
       Bienvenido(a), <b>{{ user }}</b>
     </div>
@@ -143,6 +143,7 @@ const ThisForm = Component.value
 
 const Id = ThisForm.prop.Name + '_' + Math.floor(Math.random() * 1000).toString()
 ThisForm.Id = Id
+let sw_dashboard = false
 
 useSeoMeta({
   title: ThisForm.prop.Name,
@@ -184,24 +185,39 @@ const vendRef = ref(null)
 const saldos = ref({ saldo_vencido: 0, saldo_total: 0 })
 
 const getVendedores = async () => {
-  const data = await SQLExec(
-    'SELECT ven_ven, nom_ven as nom_usu FROM man_comeven WHERE ven_ven > 0 and ven_ven is not null',
+
+  // mssql
+  let data = []
+  if (bbdd == 'mssql')
+    data = await SQLExec(`IF OBJECT_ID('dbo.vi_con_comeven', 'V') IS NOT NULL SELECT 1 as existe `)
+  if (bbdd == 'postgres')
+    data = await SQLExec(`SELECT EXISTS (SELECT schemaname, viewname, definition \
+    FROM pg_views WHERE schemaname = 'public'  AND viewname = 'vi_con_comeven') as existe`)
+  console.log('DASBOARD ', data)
+  if (!Array.isArray(data) || data.length == 0 || !data[0].existe)
+    return false
+
+  data = await SQLExec(
+    'SELECT ven_ven, nom_ven as nom_usu FROM vi_con_comeven WHERE ven_ven > 0 and ven_ven is not null',
     'dashboard_vendedores',
   )
 
   if (!Array.isArray(data)) {
     console.error('No se pudieron cargar los vendedores del dashboard')
-    return
+    return false
   }
+  sw_dashboard = true
 
   vendedores.value = data.map((row: Vendedor) => ({
     ven_ven: row.ven_ven,
     nom_usu: row.nom_usu.trim(),
   }))
+  return true
 }
 
 
-getVendedores()
+await getVendedores()
+
 
 const vendLabel = computed(() =>
   vendedoresSel.value.length
@@ -223,6 +239,8 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 
 const aplicarFiltros = () => {
   vendOpen.value = false
+
+
   ejecutarQuery(Object.values(vendedoresSel.value), fechaDesde.value, fechaHasta.value)
 }
 
@@ -300,7 +318,8 @@ const validarStoreProcedure = async () => {
   if (bbdd == 'mssql') {
     for (const procedure of procedures) {
       data = await SQLExec(`IF OBJECT_ID('dbo.${procedure}', 'P') IS NOT NULL SELECT 1 as existe `)
-      if (!data[0].existe)
+
+      if (data.length == 0 || !data[0] || !data[0].existe)
         return false
     }
   } else {
@@ -334,10 +353,12 @@ const ejecutarQuery = async (vendedores, fechaDesde, fechaHasta) => {
     cobranzaPorCliente = await SQLExec(`exec p_cobranza_cte '${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}'`)
     saldosData = await SQLExec(`exec p_inf_cobranza '${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}'`)
   } else {
-    data1 = await SQLExec(`select p_inf_pedidos('${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}')`)
-    pedidosPorDia = await SQLExec(`select p_pedidos_dia('${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}')`)
-    cobranzaPorCliente = await SQLExec(`select p_cobranza_cte('${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}')`)
-    saldosData = await SQLExec(`select p_inf_cobranza('${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}')`)
+
+
+    data1 = await SQLExec(`select * from p_inf_pedidos('${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}')`)
+    pedidosPorDia = await SQLExec(`select * from p_pedidos_dia('${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}')`)
+    cobranzaPorCliente = await SQLExec(`select * from p_cobranza_cte('${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}')`)
+    saldosData = await SQLExec(`select * from p_inf_cobranza('${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}')`)
   }
 
   kpis.value.forEach((element: any) => {

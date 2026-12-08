@@ -14,7 +14,7 @@ import { data_detail } from './detail/data_detail'
 //import { unWatch } from './unWatch';
 
 import { Bt_whatsApp } from "./Bt_whatsApp";
-import { Bt_timbra } from "./Bt_timbra";
+
 import { Bt_email } from "./Bt_email";
 
 import { bt_obtener } from "./bt_obtener";
@@ -154,7 +154,6 @@ export class reportForm extends FORM {
   public reportFields = new reportFields();
 
   public bt_whatsApp = new Bt_whatsApp()
-  public bt_timbra = new Bt_timbra()
   public bt_email = new Bt_email()
 
   public bt_obtener = new bt_obtener();
@@ -224,6 +223,8 @@ export class reportForm extends FORM {
 
     this.block[i].prop.Visible = true
     this.block[i].title = 'Datos base'
+    this.block[i].style.flexDirection = 'column'
+    this.block[i].style.alignItems = 'flex-start'
 
     i++
 
@@ -235,9 +236,15 @@ export class reportForm extends FORM {
       [3]: this.has_dat
 
     }
+    this.block[i].style.flexDirection = 'column'
+    this.block[i].style.alignItems = 'flex-start'
+
 
     this.block[i].title = 'Rango'
     this.block[i].prop.Visible = true
+    this.block[i].style.flexDirection = 'column'
+    this.block[i].style.alignItems = 'flex-start'
+
 
     i++
 
@@ -247,6 +254,8 @@ export class reportForm extends FORM {
       [0]: this.queryUsu,
       [1]: this.queryGen
     }
+    this.block[i].style.flexDirection = 'column'
+    this.block[i].style.alignItems = 'flex-start'
 
     this.block[i].title = 'Condiciones'
     this.block[i].prop.Visible = true

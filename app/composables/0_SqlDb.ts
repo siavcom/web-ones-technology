@@ -871,7 +871,7 @@ export const tableUpdate = async (
 
             if (datos.length > 0) {
                 old_dat = datos[0];
-                console.log('tableupdate old=', old_dat)
+                //  console.log('tableupdate old=', old_dat)
             } else {
                 console.error(
                     "tableUpdate error recno ",
@@ -902,30 +902,52 @@ export const tableUpdate = async (
 
         //  console.log('Db tableUpdate View tab_man=', This.value.View[alias])
 
+        console.log('0) tableUpdate View', This.value.View[tab_man].est_tabla)
+        //console.log('0) tableUpdate View', This.value.View[tab_man].est_tab)
         for (const campo in This.value.View[tab_man].val_def) {
             // for (const campo in dat_act[row]) {
             let newField = dat_act[row][campo]
             let oldField = old_dat[campo]
 
-            if (typeof newField == 'string') {
-                if (newField == null)
-                    newField = ''
+            const tip_cam = This.value.View[tab_man].est_tabla[campo] ? This.value.View[tab_man].est_tabla[campo].tip_cam.toLowerCase() : 'string'
+            //console.log('1) tableUpdate campo=', campo, ' valor actual=', newField, 'tipo=', tip_cam, ' valor viejo=', oldField);
 
-                newField = newField.trim()
-                if (oldField == null)
-                    oldField = ''
+            if (campo != "recno" &&
+                campo != "tie_cre" &&
+                campo != "tie_uac" &&
+                campo != "usu_usu" &&
+                campo != "usu_cre" &&
+                campo != "timestamp") {
+                if (tip_cam == 'string' || tip_cam == 'text' || tip_cam == 'date') {
 
-                oldField = oldField.trim();
+                    if (newField == null)
+                        newField = ''
+
+                    newField = newField.trim()
+                    if (oldField == null)
+                        oldField = ''
+
+                    //  console.log('tableupdate View', This.value.View[tab_man])
+
+                    oldField = typeof oldField == 'string' ? oldField : oldField.toString()
+                    oldField = oldField.trim();
+                }
+
+
+                if (typeof newField == 'number') {
+
+                    if (newField == null)
+                        newField = 0
+
+                    if (oldField == null)
+                        oldField = 0
+
+                    newField = +newField
+                    oldField = +oldField
+
+                }
+
             }
-            if (typeof newField == 'number') {
-                if (newField == null)
-                    newField = 0
-
-
-                if (oldField == null)
-                    oldField = 0
-            }
-
             if (dat_act[row][campo] == null)
                 dat_act[row][campo] = "";
 
@@ -950,7 +972,7 @@ export const tableUpdate = async (
             const tipo = This.value.View[tab_man].est_tabla[campo] ? This.value.View[tab_man].est_tabla[campo].tip_cam.toLowerCase() : 'string'
 
             if (tipo == 'time' && nom_campo != "tie_cre" && nom_campo != "tie_uac") {
-                // console.log('1) tableUpdate campo=', campo, 'tipo=', tipo, ' valor actual=', newField, ' valor viejo=', oldField);
+
                 if (oldField.length == 10 && newField.length > 10) {
                     oldField = oldField + 'T00:00:00.000Z'
                 }

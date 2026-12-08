@@ -28,24 +28,21 @@ export class vac_vis extends COLUMN {
     this.style.width = '140px'
   }
 
-  public async valid() {
+  public override  async valid() {
 
     if (await super.valid()) {
       if (this.prop.Value.trim() == '')
         return true
 
       const indice = this.prop.Value.trim()
-      const ins_sql = `select key_pri from now.vi_cap_comeind where trim(nom_ind)='${indice}'`
-      const res = await this.Form.db.localAlaSql(ins_sql)
+      const ins_sql = `select key_pri from vi_cap_comeind where trim(nom_ind)='${indice}'`
+      const res = await localAlaSql(ins_sql)
 
       // await this.Form.db.localAlaSql('select key_pri,nom_ind from now.vi_cap_comeind'))
 
       console.log('vac_ind res=', res)
       if (res.length == 0) {
         this.prop.ErrorMessage = 'No existe el indice'
-        //        this.prop.ShowError=true
-        this.prop.Valid = false
-
         return false
 
       }
