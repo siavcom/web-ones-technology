@@ -52,6 +52,7 @@ export class grid_menu extends GRID {
   ///////////////////////////////////////////////////
   public override async appendRow() {
 
+
     // asigna campos que no estan en el grid
 
     const m = { sis_sis: "   ", tpr_prg: "S" };

@@ -114,12 +114,14 @@ export const Session = defineStore(
         //res={ id: name, dialect: options.dialect, fpo_pge }
         // obtenemos datos de conexión
         id_con.value = res.id;
+        shareSession.value = 0
 
         fpo_pge.value = await stringToDate(res.fpo_pge);
         console.log('openSocket loginOk========>', res.fpo_pge, 'fpo_pge.value', fpo_pge.value)
         dialect.value = res.dialect;
-        ////////  leeMenu();
-        // console.log("Socket Connection sucefully id=", id_con.value, 'user', user.value, 'pass', passStore);
+
+
+        // Nitro server
         const data = await $fetch('/api/callServer',
           {
             method: 'post',    // Se necesita para que haga la llamada y retorne los datos
@@ -267,6 +269,7 @@ export const Session = defineStore(
       menu.value = []  // vaciamos el menú
 
       if (id_con.value == "") {
+        shareSession.value = 0
         const router = useRouter();
         router.push("/Login");
         return;

@@ -50,7 +50,7 @@
 
                       <li @click="toggleSubMenu('maintenance')">
                         <span class="links_options">{{ Props.maintenance
-                        }}</span>
+                          }}</span>
                         <nuxt-img class="ico"
                           :src="activeSubMenu === 'maintenance' ? '/Iconos/svg/minus.svg' : '/Iconos/svg/plus.svg'" />
                       </li>
@@ -735,19 +735,10 @@ const navigateToPath = (path: any) => {
       return
     }
 
-    navigateTo(fullPath,);
-    return
-
-    /*
-        const { href } = router.resolve({
-          path: fullPath.path,
-          query: fullPath.query,
-        })
-        routerQuery = fullPath.query
-    
-        window.open(href, '_blank')
-        */
-
+    if (shareSession.value == 0) {
+      navigateTo(fullPath,);
+      return
+    }
     //  copia la sessionStorage a un objeto temporal para poder pasarlo a la nueva pestaña
     const datosSesion = {}
     /*
@@ -762,9 +753,6 @@ const navigateToPath = (path: any) => {
         datosSesion[key] = window.sessionStorage.getItem(key) || ''
       }
     }
-
-
-
 
     // 2. Lo pasa temporalmente a localStorage (que sí es visible entre pestañas)
     localStorage.setItem('__clon_pinia_temp__', JSON.stringify(datosSesion))
@@ -826,6 +814,8 @@ watch(
 /////////////////////////////////////////////////
 
 onMounted(() => {
+  if (shareSession.value == 0 && menu.value.length)
+    obtMenu()
   watch(
     () => isOpen.value,
     (open) => {

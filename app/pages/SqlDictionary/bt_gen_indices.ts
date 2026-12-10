@@ -20,6 +20,10 @@ export class bt_gen_indices extends IMGBUTTON {
 
   // public click = async () => {
   async click() {
+    if (Public.value.nem_pge.trim() == 'EMPRESA DEMO')
+      return
+
+
     if (this.prop.Disabled) return;
     this.prop.Disabled = true;
 

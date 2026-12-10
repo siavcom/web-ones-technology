@@ -910,7 +910,7 @@ export const tableUpdate = async (
             let oldField = old_dat[campo]
 
             const tip_cam = This.value.View[tab_man].est_tabla[campo] ? This.value.View[tab_man].est_tabla[campo].tip_cam.toLowerCase() : 'string'
-            //console.log('1) tableUpdate campo=', campo, ' valor actual=', newField, 'tipo=', tip_cam, ' valor viejo=', oldField);
+            console.log('1) tableUpdate campo=', campo, ' valor actual=', newField, 'tipo=', tip_cam, ' valor viejo=', oldField);
 
             if (campo != "recno" &&
                 campo != "tie_cre" &&

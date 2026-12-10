@@ -49,6 +49,7 @@ export class bt_aceptar extends IMGBUTTON {
   } // Fin constructor
 
   override async click() {
+
     const m = { nom_tab: this.Form.nom_tab.prop.Value.toLowerCase().trim() };
 
     if (!this.prop.Visible) {

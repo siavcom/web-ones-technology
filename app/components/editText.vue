@@ -498,7 +498,7 @@ const emitValue = async (readCam?: boolean, isValid?: boolean, newValor?: string
       This.prop.Status = 'P'
 
       // Si no viene del watch This.prop.Value
-      Value.value = Type == 'number' ? +Value.value : Value.value
+      Value.value = Type == 'number' || Type == 'checkbox' ? +Value.value : Value.value
       if (!newValor) {
         // console.log('-----------0) editText emitValue() !readCam Name=', props.prop.Name, 'Value=', Value.value, 'This.prop.Value=', This.prop.Value, 'ControlSource=', props.prop.ControlSource, 'Recno=', props.Registro)
         newValor = Value.value

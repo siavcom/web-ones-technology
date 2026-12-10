@@ -50,7 +50,7 @@ export class ThisForm extends FORM {
 
   constructor() {
     super() // inicializa la clase base
-
+    this.Name = 'SqlDictionary'
     this.prop.Name = "SqlDictionary"
 
     //this.prop.tag = ""

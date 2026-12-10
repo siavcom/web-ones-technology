@@ -328,7 +328,10 @@ export default defineEventHandler(async (event) => {
             // El data se obtiene de la base de datos
             if ((data[0][0] && data[0][0].arc_doi && data[0][0].arc_doi.length >= 10)) {
               const tipArchivo = data[0][0].arc_doi.trim().slice(-3)
-              result.logoEmp = `data:image/${tipArchivo};base64,` + data[0][0].arc_doi
+              if (data[0][0].arc_doi.startsWith("data:image/"))
+                result.logoEmp = data[0][0].arc_doi
+              else
+                result.logoEmp = `data:image/${tipArchivo};base64,` + data[0][0].arc_doi
               //  console.log('2) Siavcom Return  >>>>>>>>>>iniEmp Executa query=', query, 'result=', result)
               return result
             }
