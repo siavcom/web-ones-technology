@@ -50,7 +50,7 @@
 
                       <li @click="toggleSubMenu('maintenance')">
                         <span class="links_options">{{ Props.maintenance
-                          }}</span>
+                        }}</span>
                         <nuxt-img class="ico"
                           :src="activeSubMenu === 'maintenance' ? '/Iconos/svg/minus.svg' : '/Iconos/svg/plus.svg'" />
                       </li>
@@ -186,7 +186,6 @@ interface Props_interface {
   menuLogo: string;
   menuIcon: string;
   isPaddingLeft: boolean;
-  menuOpenedPaddingLeftBody: string;
   menuClosedPaddingLeftBody: string;
 
   menuItems?: any[];
@@ -233,7 +232,6 @@ const Props = reactive({ //   withDefaults(defineProps<Props_interface>(), {
   menuLogo: '/logos/Siavcom.png',
   menuIcon: 'bxl-c-plus-plus',
   isPaddingLeft: true,
-  menuOpenedPaddingLeftBody: '250px',
   menuClosedPaddingLeftBody: '78px',
   maintenance: 'Mantenimiento',
   reports: 'Reportes',
@@ -817,14 +815,16 @@ onMounted(() => {
   if (shareSession.value == 0 && menu.value.length)
     obtMenu()
   watch(
-    () => isOpen.value,
-    (open) => {
-      document.body.style.paddingLeft = Props.isPaddingLeft && open
-        ? Props.menuOpenedPaddingLeftBody
-        : '0px'
+    () => Props.isPaddingLeft && isOpen.value,
+    (applyPadding) => {
+      document.body.classList.toggle('menu-opened-padding', applyPadding)
     },
     { immediate: true }
   )
+})
+
+onUnmounted(() => {
+  document.body.classList.remove('menu-opened-padding')
 })
 
 </script>
