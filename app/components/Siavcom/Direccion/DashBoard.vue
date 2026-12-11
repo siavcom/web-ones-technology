@@ -17,32 +17,40 @@
     <div class="card filtros-card">
       <div class="filtros-grid">
         <div class="field">
-          <label>Vendedor</label>
-          <div ref="vendRef" class="ms">
-            <button type="button" class="ms-toggle" @click="vendOpen = !vendOpen">
-              <span class="ms-text">{{ vendLabel }}</span>
+          <label :id="`${Id}-vendedores-label`">Vendedor</label>
+          <div ref="vendRef" class="ms" @keydown.esc="vendOpen = false">
+            <button type="button" class="ms-toggle" :aria-labelledby="`${Id}-vendedores-label ${Id}-vendedores-value`"
+              :aria-expanded="vendOpen" :aria-controls="`${Id}-vendedores-list`" @click="vendOpen = !vendOpen">
+              <span :id="`${Id}-vendedores-value`" class="ms-text">{{ vendLabel }}</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="6 9 12 15 18 9" />
               </svg>
             </button>
-            <div v-if="vendOpen" class="ms-list">
+            <div v-show="vendOpen" :id="`${Id}-vendedores-list`" class="ms-list">
               <label v-for="v in vendedores" :key="v.ven_ven" class="ms-opt">
                 <input type="checkbox" :checked="vendedoresSel.includes(v.ven_ven)" @change="toggleVend(v.ven_ven)" />
                 <span>{{ v.nom_usu }}</span>
               </label>
             </div>
           </div>
+          <div v-if="vendedoresSeleccionados.length" class="ms-selected" aria-label="Vendedores seleccionados">
+            <span v-for="v in vendedoresSeleccionados" :key="v.ven_ven" class="ms-chip">
+              <span class="ms-chip-name">{{ v.nom_usu }}</span>
+              <button type="button" class="ms-chip-remove" :aria-label="`Quitar a ${v.nom_usu}`"
+                @click="toggleVend(v.ven_ven)">×</button>
+            </span>
+          </div>
         </div>
 
         <div class="field">
-          <label>Desde</label>
-          <input v-model="fechaDesde" type="date" class="input" />
+          <label :for="`${Id}-fecha-desde`">Desde</label>
+          <input :id="`${Id}-fecha-desde`" v-model="fechaDesde" type="date" class="input" />
         </div>
 
         <div class="field">
-          <label>Hasta</label>
-          <input v-model="fechaHasta" type="date" class="input" />
+          <label :for="`${Id}-fecha-hasta`">Hasta</label>
+          <input :id="`${Id}-fecha-hasta`" v-model="fechaHasta" type="date" class="input" />
         </div>
       </div>
 
@@ -174,10 +182,10 @@ const cargando = ref(false);
 /* Multi-select de vendedores */
 type Vendedor = { ven_ven: number; nom_usu: string }
 
-const vendedores = ref([])
-const vendedoresSel = ref([])
+const vendedores = ref<Vendedor[]>([])
+const vendedoresSel = ref<number[]>([])
 const vendOpen = ref(false)
-const vendRef = ref(null)
+const vendRef = ref<HTMLElement | null>(null)
 
 const saldos = ref({ saldo_vencido: 0, saldo_total: 0 })
 
@@ -223,11 +231,14 @@ const getVendedores = async () => {
 await getVendedores()
 
 
-const vendLabel = computed(() =>
-  vendedoresSel.value.length
-    ? vendedoresSel.value.map(id => vendedores.value.find(v => v.ven_ven === id)?.nom_usu).join(', ')
-    : 'Todos'
+const vendedoresSeleccionados = computed(() =>
+  vendedores.value.filter(v => vendedoresSel.value.includes(v.ven_ven))
 )
+
+const vendLabel = computed(() => {
+  const count = vendedoresSel.value.length
+  return count ? `${count} ${count === 1 ? 'vendedor seleccionado' : 'vendedores seleccionados'}` : 'Todos'
+})
 
 const toggleVend = (v: number) => {
   const i = vendedoresSel.value.indexOf(v)
@@ -247,6 +258,7 @@ const aplicarFiltros = () => {
 }
 
 const limpiarFiltros = () => {
+  vendOpen.value = false
   vendedoresSel.value = []
   fechaDesde.value = flag ? '2023-01-01' : `${fecha[0]}-${fecha[1]}-01`
   fechaHasta.value = flag ? '2023-01-31' : `${fecha[0]}-${fecha[1]}-28`
@@ -541,11 +553,15 @@ div.imagen {
 
 .filtros-grid {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
 
-.field label {
+.field {
+  min-width: 0;
+}
+
+.field > label {
   display: block;
   font-size: 11px;
   font-weight: 600;
@@ -557,6 +573,7 @@ div.imagen {
 
 .input {
   width: 100%;
+  min-width: 0;
   height: 40px;
   border: 1px solid #e3e6eb;
   border-radius: 9px;
@@ -611,9 +628,20 @@ div.imagen {
 }
 
 .ms-text {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.ms-toggle svg {
+  flex: none;
+}
+
+.ms-toggle:focus-visible,
+.ms-chip-remove:focus-visible {
+  outline: 2px solid #2da8e0;
+  outline-offset: 2px;
 }
 
 .ms-list {
@@ -642,12 +670,63 @@ div.imagen {
   cursor: pointer;
 }
 
+.ms-opt span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .ms-opt:hover {
   background: #f2f7fb;
 }
 
 .ms-opt input {
   accent-color: #2da8e0;
+  flex: none;
+}
+
+.ms-selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 120px;
+  overflow-y: auto;
+  margin-top: 8px;
+}
+
+.ms-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  gap: 4px;
+  padding: 2px 4px 2px 9px;
+  border-radius: 16px;
+  background: #eaf5fc;
+  color: #17668f;
+  font-size: 13px;
+}
+
+.ms-chip-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-chip-remove {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ms-chip-remove:hover {
+  background: #cfeafa;
 }
 
 .filtros-actions {
@@ -914,7 +993,7 @@ div.imagen {
 
 @media (max-width: 1000px) {
   .filtros-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .kpi:nth-child(-n+4),
@@ -930,6 +1009,37 @@ div.imagen {
 
   .dashboard {
     padding: 20px 14px 48px;
+  }
+}
+
+@media (max-width: 600px) {
+  .filtros-card {
+    padding: 16px;
+  }
+
+  .filtros-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .input,
+  .ms-toggle {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .ms-opt {
+    min-height: 44px;
+  }
+
+  .filtros-actions {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .filtros-actions .btn {
+    width: 100%;
+    min-height: 44px;
   }
 }
 </style>
