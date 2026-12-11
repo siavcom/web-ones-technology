@@ -15,7 +15,8 @@
         <div id="dataEmp" class="dataEmp" style="display:flex; flex-wrap:wrap;item-align:flex-end">
           <div id="nombreEmpresa" style="flex: 1; text-align: left; top:10px">
             <p>{{ props.nomEmp.trim() }}</p>
-            <p>{{ new Date(props.fpo_pge).toDateString() }}</p>
+            <p>{{ props.fpo_pge }}</p>
+            <!--p>{{ new Date(props.fpo_pge).toDateString() }}</p-->
           </div>
           <nuxt-img id="logoEmp" v-if="logoEmp && logoEmp.length > 5" class="logoEmp" :src="logoEmp"
             style="width:auto;height:75px; float: inline-end;margin-top: 4px; margin-right: -8%;" loading="lazy" />

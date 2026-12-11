@@ -49,6 +49,8 @@ import { PHONE } from "./phone";
 import { SUBJECT } from "./subject";
 import { MESSAGESEND } from "./menssageSend";
 import { EMAIL } from "./email";
+import { CC } from "./cc";
+import { BCC } from "./bcc";
 import { Bt_send } from "./Bt_send";
 import { Bt_close } from "./Bt_close";
 import { DISPLAYQR } from "./displayQr";
@@ -153,6 +155,8 @@ export class data_detail extends CONTAINER {
   public phone = new PHONE()
   public subject = new SUBJECT();
   public email = new EMAIL()
+  public cc = new CC()
+  public bcc = new BCC()
   public messageSend = new MESSAGESEND()
   public Bt_send = new Bt_send();
 
@@ -192,8 +196,10 @@ export class data_detail extends CONTAINER {
     this.block[1].component = {
       [0]: this.phone,
       [1]: this.email,
-      [2]: this.subject,
-      [3]: this.messageSend,
+      [2]: this.cc,
+      [3]: this.bcc,
+      [4]: this.subject,
+      [5]: this.messageSend,
 
     }
     this.block[1].title = 'Datos'
@@ -240,43 +246,44 @@ export class data_detail extends CONTAINER {
       this.Form.data_detail.phone.prop.Visible = false;
       this.Form.data_detail.email.prop.Visible = true;
     }
-
-    if (View.vi_cap_comedoc) {
-      const comedoc = await goto(0, 'vi_cap_comedoc');
-      const Json = comedoc.obs_unn && comedoc.obs_unn.trim().length > 10 ? comedoc.obs_unn : '';
-      let mailJson = {};
-      try {
-        mailJson = JSON.parse(Json);
-      } catch (error) {
-        mailJson = {};
-      }
-
-      //this.Form.data_detail.block[1].prop.Visible = true
-      //this.Form.data_detail.block[2].prop.Visible = true
-      let tipo = ''
-      // Ingreso, Egreso o Traslado
-      if (comedoc.tip_cfd == 'I' || comedoc.tip_cfd == 'E' || comedoc.tip_cfd == 'T') {
-        switch (true) {
-          case comedoc.tip_cfd == 'I' || comedoc.tip_cfd == 'E':
-            tipo = 'CFDI'
-            break
-          case comedoc.tip_cfd == 'I':
-            tipo = 'Complemento de pago'
-            break
-          case comedoc.tip_cfd == 'T':
-            tipo = 'Carta porte/Traslado'
-            break
+    /*  Se quita 1 enero 2026
+        if (View.vi_cap_comedoc) {
+          const comedoc = await goto(0, 'vi_cap_comedoc');
+          const Json = comedoc.obs_unn && comedoc.obs_unn.trim().length > 10 ? comedoc.obs_unn : '';
+          let mailJson = {};
+          try {
+            mailJson = JSON.parse(Json);
+          } catch (error) {
+            mailJson = {};
+          }
+    
+          //this.Form.data_detail.block[1].prop.Visible = true
+          //this.Form.data_detail.block[2].prop.Visible = true
+          let tipo = ''
+          // Ingreso, Egreso o Traslado
+          if (comedoc.tip_cfd == 'I' || comedoc.tip_cfd == 'E' || comedoc.tip_cfd == 'T') {
+            switch (true) {
+              case comedoc.tip_cfd == 'I' || comedoc.tip_cfd == 'E':
+                tipo = 'CFDI'
+                break
+              case comedoc.tip_cfd == 'I':
+                tipo = 'Complemento de pago'
+                break
+              case comedoc.tip_cfd == 'T':
+                tipo = 'Carta porte/Traslado'
+                break
+            }
+    
+          }
+          this.Form.data_detail.subject.prop.Value = `Envio de ${tipo} ${comedoc.tdo_tdo} número ${comedoc.ndo_doc}  de ${Public.value.nem_pge.trim()}. Ref: ${comedoc.ref_doc.trim()}  `;
+          let messageSend = mailJson.text ? mailJson.text : this.Form.data_detail.subject.prop.Value
+          messageSend = messageSend.replace('<<des_tdo>>', comedoc.des_tdo).replace('<<ndo_doc>>', comedoc.ndo_doc.toString());
+          this.Form.data_detail.messageSend.prop.Value = messageSend;
+          this.Form.data_detail.email.prop.Value = this.Form.data_detail.email.prop.Value > ' ' ? this.Form.data_detail.email.prop.Value : comedoc.ema_nom;
+          this.Form.data_detail.phone.prop.Value = this.Form.data_detail.phone.prop.Value > ' ' ? this.Form.data_detail.phone.prop.Value : comedoc.tco_nom;
+    
         }
-
-      }
-      this.Form.data_detail.subject.prop.Value = `Envio de ${tipo} ${comedoc.tdo_tdo} número ${comedoc.ndo_doc}  de ${Public.value.nem_pge.trim()}. Ref: ${comedoc.ref_doc.trim()}  `;
-      let messageSend = mailJson.text ? mailJson.text : this.Form.data_detail.subject.prop.Value
-      messageSend = messageSend.replace('<<des_tdo>>', comedoc.des_tdo).replace('<<ndo_doc>>', comedoc.ndo_doc.toString());
-      this.Form.data_detail.messageSend.prop.Value = messageSend;
-      this.Form.data_detail.email.prop.Value = this.Form.data_detail.email.prop.Value > ' ' ? this.Form.data_detail.email.prop.Value : comedoc.ema_nom;
-      this.Form.data_detail.phone.prop.Value = this.Form.data_detail.phone.prop.Value > ' ' ? this.Form.data_detail.phone.prop.Value : comedoc.tco_nom;
-
-    }
+        */
     //const mailFrom = mailJson.from ? mailJson.from : ''
 
     this.Form.block[this.Form.data_detailBlock].prop.Visible = true; // Mostrar el bloque de entrada de datos
@@ -400,8 +407,11 @@ export class data_detail extends CONTAINER {
         transport: 'mail',
         //  from: mailFrom,
         to: this.Form.data_detail.email.prop.Value,
+        cc: this.Form.data_detail.cc.prop.Value,
+        bcc: this.Form.data_detail.bcc.prop.Value,
         subject: this.Form.data_detail.subject.prop.Value,
         text: this.Form.data_detail.messageSend.prop.Value,
+        html: '',
         attachments,
 
       }

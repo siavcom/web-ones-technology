@@ -1061,6 +1061,18 @@ const appendRow = async () => {
  * @returns {Promise<void>}
  */
 const deleteRow = async (recno?: number) => {
+  if (Public.value.nem_pge.trim() == 'EMPRESA DEMO') {
+    if (This.Form.Name == 'come0102' ||
+      This.Form.Name == 'SqlDictionary' ||
+      This.Form.Name == 'come0103' ||
+      This.Form.Name == 'come0110' ||
+      This.Form.Name == 'come0112' ||
+      This.Form.Name == 'come0114' ||
+      This.Form.Name == 'come0116')
+      return
+  }
+
+
   scroll.controls = false
   if (!recno) {
 
@@ -1088,14 +1100,23 @@ const deleteRow = async (recno?: number) => {
     //  This.prop.Valid = true
   }
 
-
-
-
 }
 
-
-
 const saveTable = async () => {
+  console.log('GRID nem_emp=', Public.value.nem_pge.trim())
+  if (Public.value.nem_pge.trim() == 'EMPRESA DEMO') {
+    if (This.Form.Name == 'come0102' ||
+      This.Form.Name == 'SqlDictionary' ||
+      This.Form.Name == 'come0103' ||
+      This.Form.Name == 'come0110' ||
+      This.Form.Name == 'come0112' ||
+      This.Form.Name == 'come0114' ||
+      This.Form.Name == 'come0116')
+      return
+  }
+
+
+
   if (This.prop.ReadOnly)
     return
 
@@ -1210,7 +1231,7 @@ onMounted(async () => {
       //  compStatus[comp] = toRef(This[comp].prop, "Status"); // stack de estatus de componentes
       This[comp].prop.Valid = true
       compStatus.value[comp] = toRef(This[comp].prop, "Status"); // stack de estatus de componentes
-      if (This.prop.autoUpdate) // Solo asighna componentes si es autoUpdate
+      if (This.prop.AutoUpdate) // Solo asighna componentes si es autoUpdate
         compValid[comp] = toRef(This[comp].prop, "Valid"); // stack de validacion de componentes
 
     }

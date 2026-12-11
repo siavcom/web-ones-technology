@@ -17,7 +17,7 @@ export class bt_obtener extends IMGBUTTON {
     super();
     this.Index = 1;
     this.prop.BaseClass = "imgButton";
-    this.prop.Caption = "Obtener datos";
+    this.prop.ToolTipText = "Obtener datos";
     this.prop.Capture = false;
     this.prop.Position = "footer";
     this.prop.Image = "/Iconos/svg/report-document.svg"; //print-color3.svg";

@@ -19,6 +19,8 @@ export class bt_gen_all_models extends IMGBUTTON {
   } // Fin constructor
 
   async click() {
+    if (Public.value.nem_pge.trim() == 'EMPRESA DEMO')
+      return
 
     if (await MessageBox('Generamos sequelize MODELS de todas las tablas', 4, '') == 6) {
       const error = await genModel('ALL')

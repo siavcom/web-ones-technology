@@ -306,7 +306,14 @@ export default defineEventHandler(async (event) => {
 
           //console.log('Test1====', await SqlExec(" select top 10 nom_doi from man_comedoi where cla_isu='LOGO' ", user))
           if (siavcom) {
-            let query = `select arc_doi,nom_doi from man_comedoi where cla_isu='LOGO' and tip_doi='F' and con_doi=1 `
+
+            let query = 'update man_comepge set fpo_pge =CAST(GETDATE() AS DATE) where fpo_pge <> CAST(GETDATE() AS DATE) ; '
+            if (connections[id_con].dialect == 'postgres')
+              query = 'update man_comepge set fpo_pge =CURRENT_DATE  where fpo_pge <>CURRENT_DATE; '
+
+            data = await SqlExec(query, id_con)
+
+            query = `select arc_doi,nom_doi from man_comedoi where cla_isu='LOGO' and tip_doi='F' and con_doi=1 `
             data = await SqlExec(query, id_con)
 
             //console.log('2) >>>>>>>>>>>>>>>>> data=', data[0][0])
@@ -321,7 +328,10 @@ export default defineEventHandler(async (event) => {
             // El data se obtiene de la base de datos
             if ((data[0][0] && data[0][0].arc_doi && data[0][0].arc_doi.length >= 10)) {
               const tipArchivo = data[0][0].arc_doi.trim().slice(-3)
-              result.logoEmp = `data:image/${tipArchivo};base64,` + data[0][0].arc_doi
+              if (data[0][0].arc_doi.startsWith("data:image/"))
+                result.logoEmp = data[0][0].arc_doi
+              else
+                result.logoEmp = `data:image/${tipArchivo};base64,` + data[0][0].arc_doi
               //  console.log('2) Siavcom Return  >>>>>>>>>>iniEmp Executa query=', query, 'result=', result)
               return result
             }
@@ -330,7 +340,7 @@ export default defineEventHandler(async (event) => {
           if (empresasJson[empresa] && empresasJson[empresa].logoEmp && empresasJson[empresa].logoEmp.length > 0) {
             const logoEmp = empresasJson[empresa].logoEmp
 
-            // console.log('1) =========================> Comienza leeArchivo logoEmp=', path + logoEmp)
+            //console.log('1) =========================> Comienza leeArchivo logoEmp=', path + logoEmp)
             const tipArchivo = logoEmp.trim().slice(-3)
             try {
               //const contents = await readFile(path + nameFile, { encoding: 'base64' });

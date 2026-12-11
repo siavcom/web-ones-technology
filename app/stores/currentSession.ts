@@ -37,13 +37,13 @@ export const Session = defineStore(
     const fpo_pge = ref(new Date().toDateString());
     const logoEmp = ref("");
     const fileLogoEmp = ref('');
-    const Var = ref([]);
+    const Var = ref({});
     const menu = ref([]);
-    let socket = false; //: any = ref(null);  //  faltaba ref(null). Queda mejor con false
+    const socket = ref() // false; //: any = ref(null);  //  faltaba ref(null). Queda mejor con false
     //  let passStore = ''
-    const sockets = ref({});
-    let socketIo = ref(false);
-    const shareSession = ref(false)
+    const socketConnection = {};
+    const socketIo = ref(false);
+    const shareSession = ref(0)
     //    let socketId = ''
 
 
@@ -63,12 +63,12 @@ export const Session = defineStore(
       };
     */
       let force = false;
-      if (1 == 0 && sockets.value[nom_emp.value])
-        sockets.value[nom_emp.value].connect(urlSocket, {
+      if (1 == 0 && socketConnection[nom_emp.value])
+        socketConnection[nom_emp.value].connect(urlSocket, {
           forceNew: true,
         });
       else
-        sockets.value[nom_emp.value] = io.connect(urlSocket, {
+        socketConnection[nom_emp.value] = io.connect(urlSocket, {
           auth: {
             nom_emp: nom_emp.value,
             user: user.value,
@@ -76,19 +76,19 @@ export const Session = defineStore(
           },
         });
 
-      socket = sockets.value[nom_emp.value];
+      socket.value = socketConnection[nom_emp.value];
       /*
-      if (!socket || !socketIo.value) {
+      if (!socket.value || !socketIo.value) {
         console.log(
           "Socket url=>>>>>>>>>>>>>>>>",
           urlSocket,
           "id_con=",
           id_con.value,
-          "socket=",
-          socket
+          "socket.value=",
+          socket.value
         );
         
-        socket = io(urlSocket, {
+        socket.value = io(urlSocket, {
           auth: {
             nom_emp: nom_emp.value,
             user: "administrator",
@@ -98,27 +98,30 @@ export const Session = defineStore(
         */
       //      console.log("Socket url=>>>>>>>>>>>>>>>>", urlSocket, "json=", json);
       // Pasword invalido
-      socket.on("loginFail", (res: string) => {
+      socket.value.on("loginFail", (res: string) => {
 
         MessageBox(res, 16, "Login failed");
         pass.value = "";
 
-        //socketDisconnect(socket, res);
+        //socketDisconnect(socket.value, res);
         return
       });
 
       // Password correcto, leemos datos de la empresa (logo y otros)
-      socket.on("loginOk", async (res: {}) => {
-        console.log('openSocket loginOk========>', res)
-        // socketId = socket.id;
+      socket.value.on("loginOk", async (res: {}) => {
+
+        // socketId = socket.value.id;
         //res={ id: name, dialect: options.dialect, fpo_pge }
         // obtenemos datos de conexión
         id_con.value = res.id;
+        shareSession.value = 0
 
         fpo_pge.value = await stringToDate(res.fpo_pge);
+        console.log('openSocket loginOk========>', res.fpo_pge, 'fpo_pge.value', fpo_pge.value)
         dialect.value = res.dialect;
-        ////////  leeMenu();
-        // console.log("Socket Connection sucefully id=", id_con.value, 'user', user.value, 'pass', passStore);
+
+
+        // Nitro server
         const data = await $fetch('/api/callServer',
           {
             method: 'post',    // Se necesita para que haga la llamada y retorne los datos
@@ -154,7 +157,7 @@ export const Session = defineStore(
       });
 
       // Imprime PDF en el navegador
-      socket.on("pdfReport", async (res: {}) => {
+      socket.value.on("pdfReport", async (res: {}) => {
         const htmlReport = res.htmlReport;
         await navigateTo(htmlReport, {
           open: {
@@ -163,7 +166,7 @@ export const Session = defineStore(
         });
       });
 
-      socket.on("error", (error) => {
+      socket.value.on("error", (error) => {
         console.error('2)Open socket error: ' + error)
         MessageBox('2)Open socket error: ' + error, 16, "-- SQL Error --");
         if (error == "Timeout or connection error") {
@@ -175,17 +178,17 @@ export const Session = defineStore(
         return
       });
 
-      socket.on("desconecta", (error: string) => {
-        socketDisconnect(socket, error);
+      socket.value.on("desconecta", (error: string) => {
+        socketDisconnect(socket.value, error);
       });
 
       /*
-      socket.on("broadcast", (res: []) => {
+      socket.value.on("broadcast", (res: []) => {
       });
      */
       socketIo.value = true;
 
-      if (socket) {
+      if (socket.value) {
         return true;
       }
       return false;
@@ -249,7 +252,7 @@ export const Session = defineStore(
 
         const json = JSON.stringify(def_con);
         console.log('Hay socket emit password,json=', json)
-        socket.emit("login", json); // hace login
+        socket.value.emit("login", json); // hace login
         if (password.length > 0) pass.value = "";
 
         return;
@@ -266,6 +269,7 @@ export const Session = defineStore(
       menu.value = []  // vaciamos el menú
 
       if (id_con.value == "") {
+        shareSession.value = 0
         const router = useRouter();
         router.push("/Login");
         return;
@@ -278,13 +282,13 @@ export const Session = defineStore(
         query: "SELECT * from vcomeprg order by num_prg,sis_sis,tpr_prg",
       };
 
-      socket = sockets.value[nom_emp.value];
-      // console.log('************storage leeMenu sockets=', sockets.value)
+      socket.value = socketConnection[nom_emp.value];
+      // console.log('************storage leeMenu sockets=', socketConnection)
 
-      if (socket) {   // 
+      if (socket.value) {   // 
 
-        // hay socket
-        await socket.emit("sql async", dat_vis, (response) => {
+        // hay socket.value
+        await socket.value.emit("sql async", dat_vis, (response) => {
           /*
       try {
          const res= await axios.post(url.value + "sql", dat_vis, {
@@ -335,7 +339,7 @@ export const Session = defineStore(
           try {
             // const result = await axios.post(url.value + "sql", dat_vis);
 
-            socket.emit("sql async", dat_vis, (data) => {
+            socket.value.emit("sql async", dat_vis, (data) => {
               console.log("1) storagePinia data", data[0]);
               if (data && data.length > 0) {
                 Var.value = data[0];
@@ -488,9 +492,14 @@ export const Session = defineStore(
 
         if (new_id != old_val) {
           if (new_id.length > 9 && nom_emp.value.length > 2) {
-            console.log("1) currentSesion watch id_con", new_id, old_val, 'Sockets=', sockets.value);
+            // console.log("1) currentSesion watch id_con", new_id, old_val, 'Sockets=', socketConnection);
             leeMenu();
-          } else menu.value = [];
+            return
+          }
+          else {
+            //  console.warn("2) desconeccion de sockets", new_id, old_val, 'Sockets=', socketConnection);
+            socketDisconnect(socket.value, "Connection lost");
+          }
         }
       },
       { deep: false }
@@ -511,7 +520,7 @@ export const Session = defineStore(
           user.value.length > 0 &&
           nom_emp.value.length > 1
         ) {
-          console.log("watch password=", new_pass, user.value, nom_emp.value);
+          //console.log("watch password=", new_pass, user.value, nom_emp.value);
           // pass.value = "";
 
           open(password);
@@ -524,22 +533,24 @@ export const Session = defineStore(
     //  menu.value.filter((menu) => menu.value.done)
     //);
 
-    const socketDisconnect = (socket, men: string) => {
-      MessageBox(men, 16, "-- SQL Error --");
+    const socketDisconnect = (socketDis: any, men: string) => {
+      MessageBox(men, 16, "-- SQL Server disconnection --", 3000);
       pass.value = "";
       socketIo.value = false;
       id_con.value = "";
       menu.value = [];
-
+      nom_emp.value = ''
+      logoEmp.value = ''
       //socket.off();
       //socket.destroy();
       //socket.cache.clear();
-      socket.disconnect();
-      console.warn("socket disconnect");
+      if (socketDis)
+        socketDis.disconnect();
+      //  console.warn("socket disconnect");
     };
 
     const sendMessage = (req: {}) => {
-      socket.emit(req.msg, req.data);
+      socket.value.emit(req.msg, req.data);
     };
 
     const logOut = () => {
@@ -550,9 +561,9 @@ export const Session = defineStore(
 
     // Llama al back-end para actualizar la base de datos por medio de sockets
     const updateSql = async (dat_act: {}) => {
-      if (!socket) {
+      if (!socket.value) {
         openSocket();
-        if (!socket) {
+        if (!socket.value) {
           const router = useRouter();
           MessageBox("Back end connection fail", 16, "Error");
           router.push("/Login");
@@ -563,7 +574,7 @@ export const Session = defineStore(
 
       //        .emit("sql async", dat_act, (res: []) => {
       try {
-        const response = await socket.emitWithAck("sql async", dat_act);
+        const response = await socket.value.emitWithAck("sql async", dat_act);
         //console.log("1 Session Socket emit data", response);
         return response;
       } catch (err) {
@@ -617,7 +628,7 @@ export const Session = defineStore(
       logOut,
       openSocket,
       socket,
-      sockets,
+      //  sockets,
       shareSession,
 
     };
@@ -626,7 +637,7 @@ export const Session = defineStore(
     //    persist: { storage: persistedState.sessionStorage },
     persist: {
       storage: piniaPluginPersistedstate.sessionStorage(),
-      omit: ['sockets', 'socketIo', 'socket'],
+      //  omit: ['sockets', 'socketIo'],
     },
 
   }

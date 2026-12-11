@@ -1,6 +1,0 @@
-export default defineNuxtPlugin((nuxtApp) => {
-    console.log('Nuxt Version:', nuxtApp.nuxt?.version);
-    return {
-        provide: { nuxtVersion: nuxtApp.nuxt?.version }
-    }
-});

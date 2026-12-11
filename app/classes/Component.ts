@@ -367,7 +367,7 @@ export class COMPONENT {
         maxWidth: '95%',// '-moz-available',
         display: 'flex',
         flexWrap: 'wrap',
-        alignContent: 'space-around' // 'space-between'  
+        //alignContent: 'space-around' // 'space-between'  
       },
       title: '',
       titleStyle: {

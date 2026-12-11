@@ -78,6 +78,9 @@ export class bt_pdf extends IMGBUTTON {
     this.Form.report.displayPdf.height = '1200px'
     this.Form.bt_whatsApp.prop.Visible = true
     this.Form.bt_email.prop.Visible = true
+    if (this.Form.bt_xml)
+      this.Form.bt_xml.prop.Visible = true
+
 
     return
 

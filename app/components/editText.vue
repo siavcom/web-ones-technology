@@ -107,10 +107,17 @@
       @focusout="lostFocus" @keydown="keyDown">
 
     <!--  TEXT   -->
+    <input :id="Id" v-else-if="propType == 'time'" class="text time" ref="Ref" :step="This.prop.Step"
+      :style=Styles.inputStyle :type="propType" v-model.trim="Value" :readonly="This.prop.ReadOnly || onlyRead"
+      :disabled="This.prop.Disabled" :tabindex="prop.TabIndex" @focusout="lostFocus" @focus="onFocus"
+      @keydown="keyDown">
+
     <input :id="Id" v-else class="text edit edit_class8" ref="Ref" spellcheck="false" :style=Styles.inputStyle
       :type="propType" v-model.trim="Value" :readonly="This.prop.ReadOnly || onlyRead" :disabled="This.prop.Disabled"
       :maxlength="MaxLength" :size="prop.MaxLength" :placeholder="prop.Placeholder" :tabindex="prop.TabIndex"
       @focusout="lostFocus" @focus="onFocus" v-maska="maska" @maska="onMaska" @keydown="keyDown">
+
+
 
 
 
@@ -470,8 +477,6 @@ inherit	Inherits this property from its parent element. Read about inherit
 /////////////////////////////////////////////////////////////////
 const emitValue = async (readCam?: boolean, isValid?: boolean, newValor?: string) => {
 
-
-
   const Type = propType.value
 
   // false,false,Value
@@ -493,7 +498,7 @@ const emitValue = async (readCam?: boolean, isValid?: boolean, newValor?: string
       This.prop.Status = 'P'
 
       // Si no viene del watch This.prop.Value
-      Value.value = Type == 'number' ? +Value.value : Value.value
+      Value.value = Type == 'number' || Type == 'checkbox' ? +Value.value : Value.value
       if (!newValor) {
         // console.log('-----------0) editText emitValue() !readCam Name=', props.prop.Name, 'Value=', Value.value, 'This.prop.Value=', This.prop.Value, 'ControlSource=', props.prop.ControlSource, 'Recno=', props.Registro)
         newValor = Value.value
@@ -963,6 +968,16 @@ const asignaValue = async (new_val?: any) => {
     //  console.log('2) asignaValue editText Name', This.prop.Name, 'Value=', Value.value, 'currentValue=', currentValue.value[0], currentValue.value[1])
 
   }
+
+  if (Type == 'time') {
+    //This.prop.Value = await dateToString(currentDate.value)
+    Value.value = Value.value.slice(0, 8).trim() // 00:00:00
+    if (Value.value.length < 8) {
+      Value.value = Value.value + ':00'
+    }
+
+  }
+
 
   if (Type == 'date') {
     //This.prop.Value = await dateToString(currentDate.value)

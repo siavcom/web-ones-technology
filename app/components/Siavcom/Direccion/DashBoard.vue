@@ -1,12 +1,12 @@
 <template>
-  <template v-if="cargando">
+  <template v-if="dashboard == 0">
     <div style="margin: 100px auto;">
       <img src="/Iconos/svg/Loading.gif" alt="Cargando..." style="display: block; margin: 0 auto;">
       <div class="loading" style="text-align: center;">Cargando...</div>
     </div>
 
   </template>
-  <div v-else class="dashboard" :id="Id">
+  <div v-if="dashboard == 1" class="dashboard" :id="Id">
     <div class="welcome">
       Bienvenido(a), <b>{{ user }}</b>
     </div>
@@ -125,15 +125,13 @@ import { storeToRefs } from 'pinia'
 //import {monthLastDay} from '@/composables/Functions'
 
 const session = Session()
-const { id_con, url, dialect, nom_emp, user, fpo_pge, pass } = storeToRefs(session)
+const { dialect, nom_emp, user, fpo_pge, shareSession } = storeToRefs(session)
 
 
 const emit = defineEmits(["updateIsOpen"])
 const props = defineProps<{
   ThisForm: {};
 }>();
-
-
 
 // Original
 //const ThisForm = reactive(new props.ThisForm) // no quitar el new
@@ -143,6 +141,7 @@ const ThisForm = Component.value
 
 const Id = ThisForm.prop.Name + '_' + Math.floor(Math.random() * 1000).toString()
 ThisForm.Id = Id
+const dashboard = ref(0)
 
 useSeoMeta({
   title: ThisForm.prop.Name,
@@ -153,9 +152,8 @@ ThisForm.user = user.value
 
 const empresa = nom_emp.value// Public.value.nem_pge
 const fecha = fpo_pge.value.split('-') //Public.value.fpo_pge  EL SPLIT TE GENERA UN ARREGLO DONDE CADA '-' ES EL SEPARADOR
-
 //const company = 'ShelPrueba'
-console.log('Dashboat empresad', empresa, fecha)
+
 const flag = empresa == 'DEMO-SIAVCOM'
 
 
@@ -170,7 +168,7 @@ const fechaHasta = flag ? ref('2023-01-31') : ref(`${fecha[0]}-${fecha[1]}-${mon
    Dashboard - datos estáticos (maqueta)
    ============================================================ */
 
-const bbdd = dialect.value
+//const dialect = dialect.value
 const cargando = ref(false);
 
 /* Multi-select de vendedores */
@@ -184,24 +182,46 @@ const vendRef = ref(null)
 const saldos = ref({ saldo_vencido: 0, saldo_total: 0 })
 
 const getVendedores = async () => {
-  const data = await SQLExec(
-    'SELECT ven_ven, nom_ven as nom_usu FROM man_comeven WHERE ven_ven > 0 and ven_ven is not null',
+
+  // mssql
+  let data = []
+  let ins_sql = `IF OBJECT_ID('dbo.vi_con_comeven', 'V') IS NOT NULL SELECT 1 as existe else select 0 as existe `
+
+  if (dialect.value == 'postgres')
+    ins_sql = `SELECT EXISTS (SELECT schemaname, viewname, definition \
+    FROM pg_views WHERE schemaname = 'public'  AND viewname = 'vi_con_comeven') as existe`
+
+  data = await SQLExec(ins_sql)
+
+  console.log('1) Dashboard data ', data)
+  if (!Array.isArray(data) || data.length == 0 || !data[0].existe) {
+    dashboard.value = -1
+    return false
+  }
+
+  data = await SQLExec(
+    'SELECT ven_ven, nom_ven as nom_usu FROM vi_con_comeven ',
     'dashboard_vendedores',
   )
 
+  console.log('2) Dashboard data=', data)
   if (!Array.isArray(data)) {
     console.error('No se pudieron cargar los vendedores del dashboard')
-    return
+    dashboard.value = -1
+    return false
   }
+
 
   vendedores.value = data.map((row: Vendedor) => ({
     ven_ven: row.ven_ven,
     nom_usu: row.nom_usu.trim(),
   }))
+  return true
 }
 
 
-getVendedores()
+await getVendedores()
+
 
 const vendLabel = computed(() =>
   vendedoresSel.value.length
@@ -297,10 +317,11 @@ const validarStoreProcedure = async () => {
 
 
   let data
-  if (bbdd == 'mssql') {
+  if (dialect.value == 'mssql') {
     for (const procedure of procedures) {
       data = await SQLExec(`IF OBJECT_ID('dbo.${procedure}', 'P') IS NOT NULL SELECT 1 as existe `)
-      if (!data[0].existe)
+
+      if (data.length == 0 || !data[0] || !data[0].existe)
         return false
     }
   } else {
@@ -317,9 +338,12 @@ const validarStoreProcedure = async () => {
 
 const ejecutarQuery = async (vendedores, fechaDesde, fechaHasta) => {
   cargando.value = true;
+  dashboard.value = 0
 
+  // No hay dashboard
   if (!await validarStoreProcedure()) {
     cargando.value = false
+    dashboard.value = -1
     return false
   }
 
@@ -328,16 +352,18 @@ const ejecutarQuery = async (vendedores, fechaDesde, fechaHasta) => {
   let cobranzaPorCliente
   let saldosData
 
-  if (bbdd == 'mssql') {
+  if (dialect.value == 'mssql') {
     data1 = await SQLExec(`exec p_inf_pedidos '${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}'`)
     pedidosPorDia = await SQLExec(`exec p_pedidos_dia '${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}'`)
     cobranzaPorCliente = await SQLExec(`exec p_cobranza_cte '${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}'`)
     saldosData = await SQLExec(`exec p_inf_cobranza '${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}'`)
   } else {
-    data1 = await SQLExec(`select p_inf_pedidos('${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}')`)
-    pedidosPorDia = await SQLExec(`select p_pedidos_dia('${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}')`)
-    cobranzaPorCliente = await SQLExec(`select p_cobranza_cte('${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}')`)
-    saldosData = await SQLExec(`select p_inf_cobranza('${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}')`)
+
+
+    data1 = await SQLExec(`select * from p_inf_pedidos('${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}')`)
+    pedidosPorDia = await SQLExec(`select * from p_pedidos_dia('${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}')`)
+    cobranzaPorCliente = await SQLExec(`select * from p_cobranza_cte('${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}')`)
+    saldosData = await SQLExec(`select * from p_inf_cobranza('${JSON.stringify(vendedores)}','${fechaDesde}','${fechaHasta}')`)
   }
 
   kpis.value.forEach((element: any) => {
@@ -410,6 +436,7 @@ const ejecutarQuery = async (vendedores, fechaDesde, fechaHasta) => {
   }
 
   cargando.value = false;
+  dashboard.value = 1
 }
 
 

@@ -55,6 +55,8 @@ export class grid_indices extends GRID {
   // m : valiables de memoria
   ///////////////////////////////////////////////////
   public override async appendRow() {
+
+
     // Obtiene el consecutivo con_ind del cursor local
 
     const data = await localAlaSql("select max(num_ind) as num_ind from vi_cap_comeind ")

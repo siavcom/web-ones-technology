@@ -66,8 +66,6 @@ export class bt_aceptar extends IMGBUTTON {
     let login = ThisForm.log_usu.prop.Value;
     const pos_arroba = login.indexOf("@", 0);
 
-    console.log('1) login ========>>>>>>>', login, empresa)
-
 
     if (login.length == pos_arroba + 1) {
       ThisForm.log_usu.prop.ErrorMessage = "Use : username@company/usuario@empresa";
@@ -81,7 +79,7 @@ export class bt_aceptar extends IMGBUTTON {
       empresa = login.substr(-len);
       // login = login.substr(0, pos_arroba);
     }
-    console.log('2) login ========>>>>>>>', login, empresa)
+
 
     if (empresa.length == 0) {
       ThisForm.emp_emp.prop.ErrorMessage = "Chose a company/Escoja una empresa";
@@ -89,7 +87,6 @@ export class bt_aceptar extends IMGBUTTON {
       ThisForm.emp_emp.prop.ShowError = true;
       return;
     }
-    console.log('3) login ========>>>>>>>', login, empresa)
 
     if (login.length == 0) {
       ThisForm.log_usu.prop.ErrorMessage = "Enter username/Digite usuario";
@@ -98,8 +95,6 @@ export class bt_aceptar extends IMGBUTTON {
     }
 
     ThisForm.pas_usu.prop.Value = ThisForm.pas_usu.prop.Value.trim();
-
-    console.log('4) login ========>>>>>>>', login, empresa)
 
     if (
       !ThisForm.pas_usu.prop.Value ||
