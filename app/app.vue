@@ -50,7 +50,7 @@
 
                       <li @click="toggleSubMenu('maintenance')">
                         <span class="links_options">{{ Props.maintenance
-                          }}</span>
+                        }}</span>
                         <nuxt-img class="ico"
                           :src="activeSubMenu === 'maintenance' ? '/Iconos/svg/minus.svg' : '/Iconos/svg/plus.svg'" />
                       </li>
@@ -737,29 +737,63 @@ const navigateToPath = (path: any) => {
 
     if (shareSession.value == 0) {
       navigateTo(fullPath,);
-      return
+      //  return
     }
+
+    //const rawState = toRaw(session.$state)
+
+    // Dentro de onMounted() o if (import.meta.client)
+    localStorage.setItem('__clon_pinia_temp__',
+      JSON.stringify(session.$state, getCircularReplacer())
+    )
+
+    // localStorage.setItem('__clon_pinia_temp__', JSON.stringify(rawState))
+
+    return
+
     //  copia la sessionStorage a un objeto temporal para poder pasarlo a la nueva pestaña
-    const datosSesion = {}
+
+
+    console.log('shareSession=',)
     /*
       for (let i = 0; i < sessionStorage.length; i++) {
         const clave = sessionStorage.key(i)
         datosSesion[clave] = sessionStorage.getItem(clave)
       }
   */
-    for (let i = 0; i < window.sessionStorage.length; i++) {
-      const key = window.sessionStorage.key(i)
-      if (key) {
-        datosSesion[key] = window.sessionStorage.getItem(key) || ''
-      }
-    }
-
-    // 2. Lo pasa temporalmente a localStorage (que sí es visible entre pestañas)
-    localStorage.setItem('__clon_pinia_temp__', JSON.stringify(datosSesion))
-
+    // Guardamos la sesion en el localstorage
+    localStorage.setItem('__clon_pinia_temp__', JSON.stringify(session.$state))
+    /*
+    
+        for (let i = 0; i < window.sessionStorage.length; i++) {
+          const key = window.sessionStorage.key(i)
+          if (key) {
+            datosSesion[key] = window.sessionStorage.getItem(key) || ''
+          }
+        }
+        
+        // 2. Lo pasa temporalmente a localStorage (que sí es visible entre pestañas)
+        localStorage.setItem('__clon_pinia_temp__', JSON.stringify(datosSesion))
+    */
     navigateTo(fullPath, { open: { target: '_blank', windowFeatures: { popup: false } } });
   }
 }
+
+const getCircularReplacer = () => {
+  const seen = new WeakSet()
+  return (key, value) => {
+    if (typeof value === 'object' && value !== null) {
+      if (seen.has(value)) return // Omite la referencia circular
+      seen.add(value)
+    }
+    return value
+  }
+}
+
+
+
+
+
 
 const handleMenuNavigate = (menuItem: any) => {
   titleName.value = menuItem.name;

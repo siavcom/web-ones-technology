@@ -35,13 +35,13 @@ export const Session = defineStore(
     const url = ref("");
     const dialect = ref("postgres");
     const fpo_pge = ref(new Date().toDateString());
-    const logoEmp = ref("");
-    const fileLogoEmp = ref('');
+    const logoEmp = ref("");  // Logo base 64
+    const fileLogoEmp = ref(''); // Nombre del logo a obtener
     const Var = ref({});
     const menu = ref([]);
     const socket = ref() // false; //: any = ref(null);  //  faltaba ref(null). Queda mejor con false
     //  let passStore = ''
-    const socketConnection = {};
+    // const socketConnection = {};
     const socketIo = ref(false);
     const shareSession = ref(0)
     //    let socketId = ''
@@ -54,29 +54,24 @@ export const Session = defineStore(
       const lon = urlSocket.length;
       urlSocket = urlSocket.slice(0, lon - 1);
 
-      //const socket= new io()
-      /*
-      const json = {
-        nom_emp: nom_emp.value,
-        user: user.value,
-        pass: "XASddweef12234esasasf.@dsesddsddsd",
-      };
-    */
-      let force = false;
+
+      /* 11 Diciembre 2026
       if (1 == 0 && socketConnection[nom_emp.value])
         socketConnection[nom_emp.value].connect(urlSocket, {
           forceNew: true,
         });
       else
-        socketConnection[nom_emp.value] = io.connect(urlSocket, {
-          auth: {
-            nom_emp: nom_emp.value,
-            user: user.value,
-            pass: pass.value,
-          },
-        });
+      */
+      //socketConnection[nom_emp.value] = io.connect(urlSocket, {
+      socket.value = io.connect(urlSocket, {
+        auth: {
+          nom_emp: nom_emp.value,
+          user: user.value,
+          pass: pass.value,
+        },
+      });
 
-      socket.value = socketConnection[nom_emp.value];
+      // socket.value = socketConnection[nom_emp.value];
       /*
       if (!socket.value || !socketIo.value) {
         console.log(
@@ -282,7 +277,7 @@ export const Session = defineStore(
         query: "SELECT * from vcomeprg order by num_prg,sis_sis,tpr_prg",
       };
 
-      socket.value = socketConnection[nom_emp.value];
+      // 11 Diciembre 2026  socket.value = socketConnection[nom_emp.value];
       // console.log('************storage leeMenu sockets=', socketConnection)
 
       if (socket.value) {   // 
@@ -623,13 +618,15 @@ export const Session = defineStore(
       Var,
       socketIo, // true cuando esta inicializado socket
       fileLogoEmp,
+      //  socket,   // Socket de conexion
+      //  sockets,
+      shareSession,
+      /////// funciones //////////////////////////
       updateSql,
       sendMessage,
       logOut,
       openSocket,
-      socket,
-      //  sockets,
-      shareSession,
+      //////////////////////////////////////////////
 
     };
   },
